@@ -1,0 +1,110 @@
+const {chromium}=require("playwright-core");
+const {spawn}=require("node:child_process");
+const assert=require("node:assert/strict");
+const path=require("node:path");
+const fs=require("node:fs");
+process.chdir(path.join(__dirname,".."));
+const scratch=fs.mkdtempSync(path.resolve(".browser-test-"));
+const api="http://127.0.0.1:18543", ui="http://127.0.0.1:18544";
+const python=process.env.QUIZ_PYTHON || (process.platform==="win32"?".venv/Scripts/python.exe":".venv/bin/python");
+(async()=>{
+const backend=spawn(python,["local_server.py","18543"],{windowsHide:true,stdio:["pipe","inherit","inherit"],env:{...process.env,DATABASE_URL:"sqlite:///"+path.join(scratch,"test.db"),STATIC_DIR:path.join(scratch,"static"),CORS_ORIGINS:JSON.stringify([ui])}});
+let browser,frontend;
+try {
+process.env.VITE_API_BASE_URL=api;
+process.env.VITE_WS_URL=api.replace("http","ws")+"/ws";
+const vite=await import("vite");
+const config={root:__dirname,logLevel:"error",build:{outDir:path.join(scratch,"build")},preview:{host:"127.0.0.1",port:18544,strictPort:true}};
+await vite.build(config);
+frontend=await vite.preview(config);
+assert.equal(backend.exitCode,null);
+browser=await chromium.launch({channel:"chrome",headless:true});
+const context=await browser.newContext({viewport:{width:375,height:812}});
+const p=await context.newPage(); p.setDefaultTimeout(5000);
+const errors=[];
+context.on("weberror",e=>errors.push(String(e.error())));
+p.on("console",m=>{if(m.text().includes("Maximum update depth")) errors.push(m.text())});
+p.on("response",r=>{if(r.status()>=400)console.log(r.status(),r.url())});
+for (const url of [api+"/health",ui]) for(let i=0;i<50;i++){if(await fetch(url).catch(()=>null)) break;await new Promise(r=>setTimeout(r,150))}
+await p.goto(ui);
+await p.getByText("Пока нет игр").waitFor();
+const res=await context.request.post(api+"/quizzes",{data:{name:"Города и страны",description:"Тестовая игра",questions:[1,2,3].map(i=>({index:i,round_index:i===3?2:1,text:"Столица "+i+"?",question_type:"text",correct_answer_pattern:"Москва",points:1,options:[]}))}});
+assert.equal(res.status(),201);
+await p.getByText("Выбрать квиз").click();
+await p.getByText("Города и страны").waitFor();
+const width=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+await width();
+
+await p.getByRole("searchbox").fill("нет совпадений");
+await p.getByText("Сбросить поиск").click();
+const click=label=>p.getByRole("button",{name:label,exact:true}).click();
+const popup=context.waitForEvent("page",{timeout:5000});
+await click("Создать сессию");
+const screen=await popup;
+await screen.waitForLoadState();
+await p.setViewportSize({width:1280,height:800});
+await click("Начать игру");
+await p.getByText("Идёт игра",{exact:true}).waitFor();
+await screen.getByText("Ждём начала игры").waitFor({timeout:4000});
+assert.deepEqual(await (await context.request.get(api+"/admin/sessions/1/clients")).json(),[]);
+await click("Пауза");
+await p.getByText("Пауза",{exact:true}).waitFor();
+assert(await p.getByText("Вперёд",{exact:true}).isDisabled());
+await click("Продолжить");
+await p.getByText("Идёт игра",{exact:true}).waitFor();
+let step=0;
+for(const index of [1,1,2,2,3,3,3]){
+ await click("Вперёд");
+ await p.waitForTimeout(380);
+ const data=await (await context.request.get(api+"/admin/sessions/1")).json();
+ console.log(data.status,data.current_question_index,(await screen.locator("body").innerText()).slice(0,175));
+ assert.equal(data.current_question_index,index);
+ await screen.getByText(["Столица 1?","Москва","Столица 2?","Москва","Столица 3?","Москва","Игра завершена"][step++],{exact:true}).waitFor({timeout:2500});
+}
+await p.getByText("Завершена",{exact:true}).waitFor();
+assert.equal(context.pages().length,2);
+await p.goto(ui+"/sessions");
+await p.getByText("Города и страны").waitFor();
+await p.getByRole("combobox").selectOption("running");
+await p.getByText("Сбросить фильтры").click();
+await p.setViewportSize({width:320,height:640});
+await width();
+
+await p.setViewportSize({width:1280,height:900});
+await p.goto(ui+"/quizzes/new");
+await click("Сохранить квиз");
+await p.getByText("У квиза должно быть название.").waitFor();
+const title=p.getByPlaceholder("Введите название квиза");
+await title.fill("Новый квиз");
+await p.getByText("Добавить новый тур",{exact:true}).first().click();
+await p.locator("textarea").last().fill("Сколько будет два плюс два?");
+await p.getByPlaceholder("Вариант 1",{exact:true}).fill("4");
+await p.getByPlaceholder("Вариант 2",{exact:true}).fill("5");
+await p.getByRole("radio").first().check();
+await click("Сохранить квиз");
+await p.waitForURL("**/quizzes/2");
+await p.getByPlaceholder("Вариант 1",{exact:true}).waitFor();
+const getQuiz=async()=> (await context.request.get(api+"/quizzes/2?include_correct=1")).json();
+const original=await getQuiz();
+assert.equal(original.questions[0].options[0].is_correct,true);
+await title.fill("Изменённый квиз");
+const update=p.waitForResponse(r=>r.request().method()==="PUT");
+await click("Сохранить квиз");
+assert.ok((await update).ok());
+const updated=await getQuiz();
+assert.equal(updated.name,"Изменённый квиз");
+assert.deepEqual(updated.questions,original.questions);
+await p.goto(ui+"/quizzes/2/preview");
+await p.getByText("Сколько будет два плюс два?",{exact:true}).waitFor();
+await p.goto(ui+"/quizzes");
+p.once("dialog",d=>d.accept());
+await p.locator("li").filter({hasText:"Изменённый квиз"}).getByText("Удалить").click();
+await p.getByText("Изменённый квиз").waitFor({state:"detached"});
+assert.equal((await context.request.get(api+"/quizzes/2")).status(),404);
+assert.deepEqual(errors,[]);
+
+} finally {await browser?.close();await frontend?.close();
+if (backend.exitCode===null) {const closed=new Promise(resolve=>backend.once("exit",resolve));backend.stdin.end("q");await closed;}
+fs.rmSync(scratch,{recursive:true,force:true,maxRetries:3});}
+console.log("PASS");
+})().catch(e=>{console.error(e);process.exitCode=1});

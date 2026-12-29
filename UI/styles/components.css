@@ -1,0 +1,886 @@
+/* === Базовая раскладка приложения === */
+
+.app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #020617;
+  color: #e5e7eb;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+.app-header {
+  background: #020617;
+  border-bottom: 1px solid #1f2933;
+}
+
+.app-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+}
+
+.app-logo {
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.03em;
+}
+
+.app-nav {
+  display: flex;
+  gap: 12px;
+}
+
+.nav-link {
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: #cbd5f5;
+  border: 1px solid transparent;
+}
+
+.nav-link:hover {
+  background: #0b1220;
+}
+
+.nav-link.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #f9fafb;
+}
+
+.app-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.health-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #1f2937;
+}
+
+.health-ok {
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.4);
+}
+
+.health-error {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.6);
+}
+
+.health-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #16a34a;
+}
+
+.health-error .health-dot {
+  background: #ef4444;
+}
+
+.health-text {
+  opacity: 0.75;
+}
+
+.health-state {
+  font-weight: 600;
+}
+
+.health-message {
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+
+/* Основное содержимое */
+
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  flex: 1;
+  width: 100%;
+  padding: 16px;
+}
+
+/* === Уведомления (глобальные) === */
+
+.notifications-container {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2000;
+}
+
+.notification {
+  min-width: 260px;
+  max-width: 340px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+}
+
+.notification-error {
+  background: rgba(153, 27, 27, 0.9);
+  color: #fee2e2;
+}
+
+.notification-info {
+  background: rgba(30, 64, 175, 0.9);
+  color: #dbeafe;
+}
+
+/* === Общие элементы форм/кнопок === */
+
+.btn {
+  border-radius: 6px;
+  border: 1px solid #1f2937;
+  padding: 6px 10px;
+  font-size: 14px;
+  background: #111827;
+  color: #e5e7eb;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn:hover:enabled {
+  background: #0b1120;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-primary {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #f9fafb;
+}
+
+.btn-primary:hover:enabled {
+  background: #2563eb;
+}
+
+.btn-secondary {
+  background: #020617;
+  border-color: #4b5563;
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: #4b5563;
+}
+
+.btn-danger {
+  background: #991b1b;
+  border-color: #b91c1c;
+}
+
+.btn-xs {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.btn-sm {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.link-back {
+  color: #9ca3af;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.link-back:hover {
+  color: #e5e7eb;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.form-field > label {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.form-field input[type="text"],
+.form-field input[type="number"],
+.form-field textarea,
+.form-field select {
+  background: #020617;
+  color: #e5e7eb;
+  border-radius: 6px;
+  border: 1px solid #1f2937;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.alert {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.alert-error {
+  background: rgba(127, 29, 29, 0.9);
+  color: #fee2e2;
+}
+
+/* === QuizEditor === */
+
+.quiz-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.quiz-editor__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.quiz-editor__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.quiz-editor__meta {
+  background: #020617;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #1f2937;
+}
+
+.quiz-editor__rounds-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.quiz-editor__rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Туры */
+
+.round-block {
+  border-radius: 12px;
+  border: 1px solid #1f2937;
+  background: #020617;
+  overflow: hidden;
+}
+
+.round-block__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.round-block__toggle {
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.round-block__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.round-block__title input[type="text"] {
+  width: 100%;
+  font-size: 14px;
+}
+
+.round-block__badge {
+  font-size: 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #374151;
+  padding: 2px 8px;
+}
+
+.round-block__questions {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Карточка вопроса */
+
+.question-card {
+  border-radius: 10px;
+  border: 1px solid #1f2937;
+  background: #020617;
+  padding: 8px 10px;
+}
+
+/* Подсветка вопросов без корректного ответа: оранжевая рамка */
+.question-card--invalid {
+  border-color: #f97316;
+}
+
+.question-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.question-card__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.question-card__index {
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.question-card__drag-handle {
+  cursor: grab;
+  font-size: 16px;
+  opacity: 0.6;
+}
+
+.question-card__drag-handle:active {
+  cursor: grabbing;
+}
+
+.question-card__controls {
+  display: flex;
+  gap: 4px;
+}
+
+.question-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.question-card__row {
+  display: flex;
+  gap: 8px;
+}
+
+.question-card__row .form-field {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.question-card__options {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.question-card__options-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.question-card__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
+/* Пустые состояния */
+
+.empty-state {
+  border-radius: 12px;
+  border: 1px dashed #374151;
+  padding: 16px;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* === Страница сессии (SessionControlView) === */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.page-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #1f2937;
+  background: #020617;
+  font-size: 14px;
+}
+
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.session-clients {
+  margin-top: 8px;
+}
+
+.players-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.players-list-item {
+  border-radius: 10px;
+  border: 1px solid #1f2937;
+  background: #020617;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.players-list-offline .players-list-item {
+  opacity: 0.6;
+}
+
+.player-info {
+  flex: 1;
+  font-size: 13px;
+  color: #d1d5db;
+}
+
+.player-device {
+  opacity: 0.7;
+}
+
+.player-offline-label {
+  color: #f97316;
+  font-size: 12px;
+}
+
+.player-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* === PlayerBadge === */
+
+.player-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-badge-sm {
+  font-size: 13px;
+}
+
+.player-badge-md {
+  font-size: 14px;
+}
+
+.player-badge-lg {
+  font-size: 16px;
+}
+
+.player-badge-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #020617;
+  border: 1px solid #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-badge-md .player-badge-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.player-badge-lg .player-badge-avatar {
+  width: 42px;
+  height: 42px;
+}
+
+.player-badge-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-badge-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 30%, #4b5563, #020617);
+}
+
+.player-badge-initials {
+  font-weight: 600;
+  color: #f9fafb;
+}
+
+.player-badge-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.player-badge-name {
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+.player-badge-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.player-badge-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.8);
+}
+
+/* === PresentationView === */
+
+.presentation-root {
+  position: relative;
+  min-height: calc(100vh - 56px);
+  background: radial-gradient(circle at top, #0b1120, #020617 55%);
+  padding: 16px;
+}
+
+.presentation-overlay {
+  max-width: 1200px;
+  margin: 0 auto;
+  border-radius: 18px;
+  border: 1px solid #1f2937;
+  background: radial-gradient(circle at top, #020617, #020617);
+  min-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+}
+
+.presentation-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #111827;
+}
+
+.pres-logo {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.pres-connection {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.pres-session {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.presentation-content {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.pres-center {
+  margin: auto;
+  text-align: center;
+}
+
+.pres-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.pres-subtitle {
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+.pres-meta {
+  margin-top: 10px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.pres-question {
+  margin: auto;
+  max-width: 800px;
+  text-align: center;
+}
+
+.pres-round-label {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  font-size: 13px;
+  opacity: 0.9;
+  margin-bottom: 8px;
+}
+
+.pres-question-text {
+  font-size: 26px;
+  line-height: 1.4;
+}
+
+.pres-media {
+  margin-top: 12px;
+}
+
+.pres-image {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 16px;
+  object-fit: contain;
+  border: 1px solid #1f2937;
+}
+
+.pres-timer {
+  margin-top: 12px;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.pres-result,
+.pres-final {
+  margin: auto;
+  max-width: 800px;
+}
+
+/* === Расширенные элементы для отображения вопросов и ответов в презентации === */
+.pres-options {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pres-option {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(31, 41, 55, 0.8);
+  color: #f3f4f6;
+  font-size: 20px;
+}
+
+.pres-option.correct {
+  background: #15803d;
+  color: #fff;
+}
+
+.pres-correct-text {
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #16a34a;
+}
+
+.pres-timeup {
+  margin-top: 12px;
+  font-size: 20px;
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.pres-correct-answer {
+  font-size: 22px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+.pres-scoreboard {
+  margin-top: 12px;
+  border-radius: 14px;
+  border: 1px solid #1f2937;
+  background: #020617;
+  padding: 10px 12px;
+}
+
+.pres-scoreboard-title {
+  font-size: 14px;
+  opacity: 0.85;
+  margin-bottom: 6px;
+}
+
+.pres-score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.pres-score-table td {
+  padding: 4px 4px;
+}
+
+.pres-score-place {
+  width: 32px;
+  opacity: 0.85;
+}
+
+.pres-score-name {
+  text-align: left;
+}
+
+.pres-score-points {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* === WS overlay === */
+
+.ws-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.ws-overlay-content {
+  background: #020617;
+  border-radius: 16px;
+  border: 1px solid #1f2937;
+  padding: 18px 24px;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  font-size: 15px;
+}
+
+/* Навигация по слайдам в SessionControlView */
+.slides-nav {
+  display: flex;
+  overflow-x: auto;
+  padding: 8px 0;
+  gap: 8px;
+  margin-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.slide-item {
+  flex: 0 0 auto;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slide-item:hover {
+  background: #e2e8f0;
+}
+
+.slide-item.active {
+  border-color: #3b82f6;
+  background: #dbeafe;
+}
